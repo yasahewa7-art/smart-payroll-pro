@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daily Attendance & Monthly Allowances - Payroll App</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <link href="https://cloudflare.com" rel="stylesheet">
     <style>
         body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .header-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; }
@@ -22,12 +22,11 @@
 <body>
 
 <div class="container-fluid px-4 my-4">
-    <!-- Header -->
     <div class="card header-bg p-4 mb-4 no-print">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
             <div>
                 <h2 class="fw-bold mb-1"><i class="fa-solid fa-calendar-days me-2"></i>Daily Attendance & Deductions</h2>
-                <p class="mb-0 text-light opacity-75">Matara & Weligama Branches</p>
+                <p class="mb-0 text-light opacity-75">Company Name (Pvt) Ltd - Attendance Portal</p>
             </div>
             <div class="d-flex gap-2 mt-3 mt-md-0">
                 <a href="index.html" class="btn btn-outline-light btn-custom"><i class="fa-solid fa-arrow-left me-2"></i>Back to Registration</a>
@@ -37,11 +36,9 @@
         </div>
     </div>
 
-    <!-- Select Details & Monthly Allowance Section -->
     <div class="card p-4 mb-4 no-print">
         <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-clock me-2"></i>Select Details & Monthly Allowance</h5>
         <div class="row g-3 align-items-end">
-            <!-- Year, Month, Date Selection Dropdowns -->
             <div class="col-md-2">
                 <label class="form-label fw-semibold">Year *</label>
                 <select id="attYear" class="form-select" onchange="onDateSelectionChange()">
@@ -55,18 +52,10 @@
             <div class="col-md-2">
                 <label class="form-label fw-semibold">Month *</label>
                 <select id="attMonth" class="form-select" onchange="onDateSelectionChange()">
-                    <option value="01">January</option>
-                    <option value="02">February</option>
-                    <option value="03">March</option>
-                    <option value="04">April</option>
-                    <option value="05">May</option>
-                    <option value="06">June</option>
-                    <option value="07">July</option>
-                    <option value="08">August</option>
-                    <option value="09" selected>September</option>
-                    <option value="10">October</option>
-                    <option value="11">November</option>
-                    <option value="12">December</option>
+                    <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+                    <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+                    <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+                    <option value="10">October</option><option value="11">November</option><option value="12" selected>December</option>
                 </select>
             </div>
             <div class="col-md-2">
@@ -81,7 +70,6 @@
                     <option value="">-- Choose Employee --</option>
                 </select>
             </div>
-            <!-- Monthly Allowance Input -->
             <div class="col-md-3">
                 <label class="form-label fw-semibold text-success">Monthly Allowance (LKR) *</label>
                 <input type="number" id="monthlyAllowanceInput" class="form-control border-success" placeholder="0.00" step="0.01" onchange="saveMonthlyAllowance()">
@@ -89,16 +77,11 @@
         </div>
         <div class="row g-3 mt-2">
             <div class="col-md-12 d-flex justify-content-end gap-2">
-                <button class="btn btn-warning btn-custom text-dark fw-bold px-4" onclick="autoFillFullMonth()">
-                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Auto-Fill Month
-                </button>
-                <button class="btn btn-success btn-custom fw-bold px-4" onclick="saveAllRows()">
-                    <i class="fa-solid fa-floppy-disk me-1"></i>Save All
-                </button>
+                <button class="btn btn-warning btn-custom text-dark fw-bold px-4" onclick="autoFillFullMonth()"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Auto-Fill Month</button>
+                <button class="btn btn-success btn-custom fw-bold px-4" onclick="saveAllRows()"><i class="fa-solid fa-floppy-disk me-1"></i>Save All</button>
             </div>
         </div>
     </div>
-
     <!-- Attendance Table -->
     <div class="card p-4">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -138,39 +121,19 @@
     </div>
 </div>
 
-<!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
 <script>
-    const firebaseConfig = {
-        databaseURL: "https://rukman-payroll-default-rtdb.firebaseio.com"
-    };
+    let employeesData = JSON.parse(localStorage.getItem('payroll_employees')) || {};
+    let savedAttendanceData = JSON.parse(localStorage.getItem('payroll_attendance')) || {};
 
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
+    function saveAttendanceStorage() {
+        localStorage.setItem('payroll_attendance', JSON.stringify(savedAttendanceData));
     }
-    const database = firebase.database();
 
-    let employeesData = {};
-    let savedAttendanceData = {};
-
-    // Initialize current Year and Month on load
     const now = new Date();
     document.getElementById('attYear').value = now.getFullYear();
     document.getElementById('attMonth').value = String(now.getMonth() + 1).padStart(2, '0');
     updateDayDropdown();
-
-    database.ref('/').on('value', (snapshot) => {
-        const rootData = snapshot.val() || {};
-        employeesData = rootData.employees || rootData.employee || rootData.EmpList || {};
-        populateEmpDropdown();
-    });
-
-    database.ref('attendance').on('value', (snapshot) => {
-        savedAttendanceData = snapshot.val() || {};
-        loadSheetData();
-    });
+    populateEmpDropdown();
 
     function populateEmpDropdown() {
         const select = document.getElementById('attEmpSelect');
@@ -178,26 +141,17 @@
         select.innerHTML = '<option value="">-- Choose Employee --</option>';
 
         let sortedList = Object.keys(employeesData).map(k => ({ key: k, ...employeesData[k] }));
-        sortedList.sort((a, b) => {
-            const idA = parseInt(a.id || a.key || 0);
-            const idB = parseInt(b.id || b.key || 0);
-            return idA - idB;
-        });
+        sortedList.sort((a, b) => parseInt(a.id || a.key || 0) - parseInt(b.id || b.key || 0));
 
         sortedList.forEach(emp => {
             const empIdStr = String(emp.id || emp.key).trim();
-            const empName = emp.name || emp.fullName || 'Unknown';
-            const empBranch = emp.branch || '';
-            select.innerHTML += `<option value="${empIdStr}">${empName} (${empIdStr}) - ${empBranch}</option>`;
+            select.innerHTML += `<option value="${empIdStr}">${emp.name || 'Unknown'} (${empIdStr}) - ${emp.branch || ''}</option>`;
         });
-
         select.value = currVal;
     }
 
     function getSelectedMonthStr() {
-        const year = document.getElementById('attYear').value;
-        const month = document.getElementById('attMonth').value;
-        return `${year}-${month}`;
+        return `${document.getElementById('attYear').value}-${document.getElementById('attMonth').value}`;
     }
 
     function updateDayDropdown() {
@@ -205,9 +159,7 @@
         const month = document.getElementById('attMonth').value;
         const daySelect = document.getElementById('attDay');
         const currentSelectedDay = daySelect.value;
-
         daySelect.innerHTML = '<option value="">All Days (Full Month)</option>';
-
         if (!year || !month) return;
 
         const daysInMonth = new Date(year, month, 0).getDate();
@@ -215,7 +167,6 @@
             const dayStr = String(d).padStart(2, '0');
             daySelect.innerHTML += `<option value="${dayStr}">${d} (${dayStr})</option>`;
         }
-
         daySelect.value = currentSelectedDay;
     }
 
@@ -223,7 +174,6 @@
         updateDayDropdown();
         loadSheetData();
     }
-
     function loadSheetData() {
         const monthStr = getSelectedMonthStr();
         const selectedDay = document.getElementById('attDay').value;
@@ -245,26 +195,15 @@
 
         const [year, monthNum] = monthStr.split('-');
         const daysInMonth = new Date(year, monthNum, 0).getDate();
-
         tbody.innerHTML = '';
 
-        let totDays = 0;
-        let totOt = 0;
-        let totAdv = 0;
-        let totLoan = 0;
-
-        let startDay = 1;
-        let endDay = daysInMonth;
-
-        if (selectedDay) {
-            startDay = parseInt(selectedDay);
-            endDay = parseInt(selectedDay);
-        }
+        let totDays = 0, totOt = 0, totAdv = 0, totLoan = 0;
+        let startDay = selectedDay ? parseInt(selectedDay) : 1;
+        let endDay = selectedDay ? parseInt(selectedDay) : daysInMonth;
 
         for (let day = startDay; day <= endDay; day++) {
             const dateStr = `${monthStr}-${String(day).padStart(2, '0')}`;
             const dayRecord = currentEmpAtt[dateStr] || {};
-
             const inTime = dayRecord.inTime || '';
             const outTime = dayRecord.outTime || '';
             const status = dayRecord.status || 'Present';
@@ -275,10 +214,7 @@
             if (status !== 'Absent' && (inTime || status === 'Present')) {
                 totDays += (status === 'Half Day' ? 0.5 : 1);
             }
-
-            totOt += ot;
-            totAdv += advance;
-            totLoan += loan;
+            totOt += ot; totAdv += advance; totLoan += loan;
 
             tbody.innerHTML += `
                 <tr id="row_${dateStr}">
@@ -295,27 +231,16 @@
                     <td><span class="badge bg-secondary fs-6" id="ot_${dateStr}">${ot.toFixed(1)} Hrs</span></td>
                     <td><input type="number" class="form-control form-control-sm text-center" value="${advance || ''}" placeholder="0" step="0.01" onchange="updateRow('${dateStr}')"></td>
                     <td><input type="number" class="form-control form-control-sm text-center" value="${loan || ''}" placeholder="0" step="0.01" onchange="updateRow('${dateStr}')"></td>
-                    <td class="no-print">
-                        <button class="btn btn-sm btn-outline-danger" onclick="clearRow('${dateStr}')" title="Clear Row"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                </tr>
-            `;
+                    <td class="no-print"><button class="btn btn-sm btn-outline-danger" onclick="clearRow('${dateStr}')"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`;
         }
 
-        // මුළු මාසයම බැලීමේදී මුළු එකතුව පෙන්වීමට සම්පූර්ණ මාසයේ දත්ත හරහා ගණනය කිරීම
         if (selectedDay) {
-            let fullTotDays = 0;
-            let fullTotOt = 0;
-            let fullTotAdv = 0;
-            let fullTotLoan = 0;
+            let fullTotDays = 0, fullTotOt = 0, fullTotAdv = 0, fullTotLoan = 0;
             for (let d = 1; d <= daysInMonth; d++) {
-                const dStr = `${monthStr}-${String(d).padStart(2, '0')}`;
-                const rec = currentEmpAtt[dStr] || {};
-                const rIn = rec.inTime || '';
+                const rec = currentEmpAtt[`${monthStr}-${String(d).padStart(2, '0')}`] || {};
                 const rSt = rec.status || 'Present';
-                if (rSt !== 'Absent' && (rIn || rSt === 'Present')) {
-                    fullTotDays += (rSt === 'Half Day' ? 0.5 : 1);
-                }
+                if (rSt !== 'Absent' && (rec.inTime || rSt === 'Present')) fullTotDays += (rSt === 'Half Day' ? 0.5 : 1);
                 fullTotOt += parseFloat(rec.ot || 0);
                 fullTotAdv += parseFloat(rec.advance || 0);
                 fullTotLoan += parseFloat(rec.loan || 0);
@@ -331,16 +256,15 @@
             document.getElementById('totLoanBadge').innerText = totLoan.toLocaleString('en-US', {minimumFractionDigits: 2});
         }
     }
-
     function saveMonthlyAllowance() {
         const monthStr = getSelectedMonthStr();
         const empId = document.getElementById('attEmpSelect').value;
         if (!monthStr || !empId) return;
 
         const attKey = `${empId}_${monthStr}`;
-        const monthlyAllowance = parseFloat(document.getElementById('monthlyAllowanceInput').value) || 0;
-
-        database.ref(`attendance/${attKey}/monthlyAllowance`).set(monthlyAllowance);
+        if (!savedAttendanceData[attKey]) savedAttendanceData[attKey] = {};
+        savedAttendanceData[attKey].monthlyAllowance = parseFloat(document.getElementById('monthlyAllowanceInput').value) || 0;
+        saveAttendanceStorage();
     }
 
     function autoFillFullMonth() {
@@ -351,108 +275,80 @@
             alert('කරුණාකර පළමුව Year, Month සහ Employee තෝරන්න!');
             return;
         }
-
         if (!confirm('මුළු මාසයටම 08:00 - 17:30 වේලාවන් ඇතුළත් කිරීමට අවශ්‍යද?')) return;
 
         const [year, monthNum] = monthStr.split('-');
         const daysInMonth = new Date(year, monthNum, 0).getDate();
         const attKey = `${empId}_${monthStr}`;
-
-        let updates = {};
+        if (!savedAttendanceData[attKey]) savedAttendanceData[attKey] = {};
 
         for (let day = 1; day <= daysInMonth; day++) {
             const dateStr = `${monthStr}-${String(day).padStart(2, '0')}`;
-            updates[`attendance/${attKey}/${dateStr}/inTime`] = '08:00';
-            updates[`attendance/${attKey}/${dateStr}/outTime`] = '17:30';
-            updates[`attendance/${attKey}/${dateStr}/status`] = 'Present';
-            updates[`attendance/${attKey}/${dateStr}/ot`] = 0;
+            savedAttendanceData[attKey][dateStr] = {
+                inTime: '08:00', outTime: '17:30', status: 'Present', ot: 0,
+                advance: (savedAttendanceData[attKey][dateStr] && savedAttendanceData[attKey][dateStr].advance) || 0,
+                loan: (savedAttendanceData[attKey][dateStr] && savedAttendanceData[attKey][dateStr].loan) || 0
+            };
         }
-
-        database.ref().update(updates).then(() => {
-            alert('සාර්ථකව Auto-Fill කර Save විය!');
-        });
+        saveAttendanceStorage();
+        loadSheetData();
+        alert('සාර්ථකව Auto-Fill කර Save විය!');
     }
 
-    function updateRow(dateStr) {
+    function updateRow(dateStr, shouldReload = true) {
         const monthStr = getSelectedMonthStr();
         const empId = document.getElementById('attEmpSelect').value;
         const attKey = `${empId}_${monthStr}`;
-
         const row = document.getElementById(`row_${dateStr}`);
         if (!row) return;
 
         const inputs = row.getElementsByTagName('input');
         const select = row.getElementsByTagName('select')[0];
 
-        let inTime = inputs[0].value;
-        let outTime = inputs[1].value;
+        let inTime = inputs.value;
+        let outTime = inputs.value;
         const status = select.value;
-        const advance = parseFloat(inputs[2].value) || 0;
-        const loan = parseFloat(inputs[3].value) || 0;
-
+        const advance = parseFloat(inputs.value) || 0;
+        const loan = parseFloat(inputs.value) || 0;
         let ot = 0;
 
         if (status === 'Absent') {
-            inTime = '';
-            outTime = '';
-            inputs[0].value = '';
-            inputs[1].value = '';
-            ot = 0;
+            inTime = ''; outTime = ''; inputs.value = ''; inputs.value = ''; ot = 0;
         } else if (status === 'Present' && inTime && outTime) {
             const [inH, inM] = inTime.split(':').map(Number);
             const [outH, outM] = outTime.split(':').map(Number);
-
             const inMin = inH * 60 + inM;
             let outMin = outH * 60 + outM;
+            if (outMin < inMin) outMin += 24 * 60;
 
-            if (outMin < inMin) {
-                outMin += 24 * 60;
-            }
-
-            const standardInMin = 8 * 60;
-            const standardOutMin = 17 * 60 + 30;
-
-            let morningOtMin = 0;
-            if (inMin < standardInMin) {
-                morningOtMin = standardInMin - inMin;
-            }
-
-            let eveningOtMin = 0;
-            if (outMin > standardOutMin) {
-                eveningOtMin = outMin - standardOutMin;
-            }
-
+            const morningOtMin = inMin < 480 ? 480 - inMin : 0;
+            const eveningOtMin = outMin > 1050 ? outMin - 1050 : 0;
             ot = (morningOtMin + eveningOtMin) / 60;
         }
 
-        database.ref(`attendance/${attKey}/${dateStr}`).update({
-            inTime,
-            outTime,
-            status,
-            ot: parseFloat(ot.toFixed(2)),
-            advance,
-            loan
-        });
+        if (!savedAttendanceData[attKey]) savedAttendanceData[attKey] = {};
+        savedAttendanceData[attKey][dateStr] = {
+            inTime, outTime, status, ot: parseFloat(ot.toFixed(2)), advance, loan
+        };
+        saveAttendanceStorage();
+        if (shouldReload) loadSheetData();
     }
 
     function saveAllRows() {
         const monthStr = getSelectedMonthStr();
         const empId = document.getElementById('attEmpSelect').value;
-
         if (!monthStr || !empId) {
             alert('කරුණාකර Year, Month සහ Employee තෝරන්න!');
             return;
         }
-
         const [year, monthNum] = monthStr.split('-');
         const daysInMonth = new Date(year, monthNum, 0).getDate();
 
         for (let day = 1; day <= daysInMonth; day++) {
-            const dateStr = `${monthStr}-${String(day).padStart(2, '0')}`;
-            updateRow(dateStr);
+            updateRow(`${monthStr}-${String(day).padStart(2, '0')}`, false);
         }
-
         saveMonthlyAllowance();
+        loadSheetData();
         alert('සියලුම දත්ත සාර්ථකව Save විය!');
     }
 
@@ -462,7 +358,11 @@
         const attKey = `${empId}_${monthStr}`;
 
         if (confirm(`${dateStr} දින දත්ත ඉවත් කිරීමට අවශ්‍යද?`)) {
-            database.ref(`attendance/${attKey}/${dateStr}`).remove();
+            if (savedAttendanceData[attKey]) {
+                delete savedAttendanceData[attKey][dateStr];
+                saveAttendanceStorage();
+                loadSheetData();
+            }
         }
     }
 
@@ -473,6 +373,5 @@
         document.getElementById('totLoanBadge').innerText = '0.00';
     }
 </script>
-
 </body>
 </html>
